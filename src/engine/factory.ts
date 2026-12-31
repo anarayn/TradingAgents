@@ -28,6 +28,7 @@ import { TauricApplications } from "../data/tauric/applications.js";
 import { TauricClient } from "../data/tauric/client.js";
 import { tauricProvider } from "../data/tauric/provider.js";
 import { pageMax } from "../data/tauric/transport.js";
+import { upstoxProvider } from "../data/upstox/provider.js";
 import { yahooProvider } from "../data/yahoo/provider.js";
 import { ChatGPTAuth } from "../models/chatgpt-auth.js";
 import { type ProviderDeps, providerOf } from "../models/providers.js";
@@ -44,6 +45,7 @@ type EngineSettings = {
   /** What a question and its agents may use; the defaults (step guards only) unless given. */
   limits?: Limits;
   tauricKey?: string;
+  upstoxToken?: string;
   version: string;
   /** The clock turns are dated by (tests fix it). */
   today?: Date;
@@ -258,9 +260,9 @@ export function createEngine(settings: EngineSettings): Engine {
   });
 }
 
-/** The providers a setup has: Tauric with a key; Yahoo and Polymarket need none. */
+/** The providers a setup has: Tauric and Upstox with their keys; Yahoo and Polymarket need none. */
 export function dataProviders(
-  settings: Pick<EngineSettings, "tauricKey" | "fetch">,
+  settings: Pick<EngineSettings, "tauricKey" | "upstoxToken" | "fetch">,
   clock: Clock = () => new Date(),
 ): Providers {
   return {
@@ -272,6 +274,15 @@ export function dataProviders(
               ...(settings.fetch ? { fetch: settings.fetch } : {}),
             }),
           ),
+        }
+      : {}),
+    ...(settings.upstoxToken
+      ? {
+          upstox: upstoxProvider({
+            token: settings.upstoxToken,
+            now: clock,
+            ...(settings.fetch ? { fetch: settings.fetch } : {}),
+          }),
         }
       : {}),
     yahoo: yahooProvider({ now: clock, ...(settings.fetch ? { fetch: settings.fetch } : {}) }),

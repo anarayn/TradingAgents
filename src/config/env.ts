@@ -18,6 +18,8 @@ export const ENV = {
   model: envName("MODEL"),
   modelKey: envName("MODEL_API_KEY"),
   tauricKey: "TAURIC_API_KEY",
+  /** Upstox market-data tokens, longest-lived first: a one-year read-only analytics token, then a daily access token. */
+  upstoxTokens: ["UPSTOX_ANALYTICS_TOKEN", "UPSTOX_ACCESS_TOKEN"],
   sync: envName("SYNC"),
   /** Set to anything: no check for a newer release. */
   noUpdateCheck: envName("NO_UPDATE_CHECK"),
